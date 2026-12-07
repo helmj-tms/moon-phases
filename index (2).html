@@ -1,0 +1,814 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Phases of the Moon</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Matches "Daylight Around the World": night-navy bands, Lexend, numbered how-to boxes.
+   Moon silver #ecebe4 joins sun gold #f4a300 as the second accent. */
+:root{color-scheme:light;--bg:#ffffff;--ink:#14213d;--muted:#56627f;--line:#d7deea;--panel:#f2f5fa;--sun:#f4a300;--sunink:#9a6200;--good:#2b8a3e;--bad:#c92a2a;--navy:#0f1d3d;--moon:#ecebe4}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0b1426;--ink:#e8edf7;--muted:#9aa6c3;--line:#26324d;--panel:#111d35;--sunink:#ffc94d;--good:#5fd07a;--bad:#ff7b7b}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0b1426;--ink:#e8edf7;--muted:#9aa6c3;--line:#26324d;--panel:#111d35;--sunink:#ffc94d;--good:#5fd07a;--bad:#ff7b7b}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Lexend,system-ui,sans-serif;overflow-x:clip;margin:0}
+h1,h2,h3{line-height:1.08;letter-spacing:-.02em;margin:0}
+h1{font-size:clamp(32px,4.6vw,50px);font-weight:700}
+h2{font-size:clamp(26px,3vw,34px);font-weight:700}
+h3{font-size:19px;font-weight:600;margin-top:26px}
+p{margin:.5em 0}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.hero{background:var(--navy);color:#eef2fb}
+.hero .q{color:#b9c4de;max-width:64ch;margin-top:10px}
+.who{display:flex;flex-wrap:wrap;gap:12px 20px;margin-top:20px;align-items:end}
+.who label{display:grid;gap:4px;font-size:14px;color:#b9c4de}
+.hero input,.hero select,.lab input,.lab select{background:#16285a;color:#fff;border:1px solid #3a4f86}
+.mapgrid{display:grid;gap:20px;margin-top:24px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:960px){.mapgrid{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}}
+.views{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:620px){.views{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}}
+.vpanel{background:#152754;border-radius:10px;padding:12px 14px}
+.vpanel h3{margin:0;font-size:16px;color:#fff}
+.vpanel .sub{font-size:13px;color:#b9c4de;margin:2px 0 8px}
+.space{display:block;width:100%;aspect-ratio:1/1;touch-action:none;cursor:grab;border-radius:8px;background:#0b1530}
+.eview{display:grid;place-items:center;background:#050a18;border-radius:8px;aspect-ratio:1/1;padding:8%}
+.eview svg{width:100%;height:100%}
+@media(max-width:619px){.views .eview{max-width:300px;margin:0 auto}}
+.readout{font-size:15px;margin-top:8px;min-height:3em;color:#dfe5f3}
+.readout b{color:var(--sun)}
+.ctrl{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin-top:14px}
+.ctrl label{font-size:14px;display:grid;gap:2px;flex:1 1 260px}
+.ctrl b{font-weight:600;white-space:nowrap}
+input[type=range]{width:100%;accent-color:var(--sun);height:28px}
+input:not([type]),input[type=text],select,textarea{font:16px Lexend,system-ui,sans-serif;padding:9px 11px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+textarea{width:100%;min-height:76px;resize:vertical}
+button{font:600 15px Lexend,system-ui,sans-serif;padding:10px 16px;border-radius:999px;border:1.5px solid currentColor;background:transparent;color:inherit;cursor:pointer;min-height:44px}
+button:hover{background:color-mix(in srgb,currentColor 10%,transparent)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+button.go{background:var(--sun);border-color:var(--sun);color:#1a1200}
+button.go:hover{background:#ffb726}
+button[aria-pressed=true]{background:var(--sun);color:#1a1200;border-color:var(--sun)}
+.hero button:not(.go),.lab button:not(.go){color:#fff}
+.hero button[aria-pressed=true],.lab button[aria-pressed=true]{color:#1a1200}
+.ladder{background:#152754;border-radius:10px;padding:14px 16px}
+.ladder h3{margin:0 0 4px;font-size:16px;color:#fff}
+.ladder .sub{font-size:13px;color:#b9c4de;margin:0 0 10px}
+.lrow{display:grid;grid-template-columns:30px minmax(0,8.6em) minmax(0,1fr) 3em;gap:8px;align-items:center;font-size:14px;padding:4px 0}
+.lrow .bar{height:12px;background:#0b1530;border-radius:6px;overflow:hidden}
+.lrow .bar i{display:block;height:100%;background:var(--moon);border-radius:6px}
+.lrow span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.lrow.me{color:var(--sun);font-weight:600}
+.lrow.me .bar i{background:var(--sun)}
+nav.steps{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding-block:8px;padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+nav.steps .wrap{display:flex;gap:6px;overflow-x:auto}
+nav.steps a{flex:none;color:var(--ink);text-decoration:none;font-size:14px;font-weight:500;padding:8px 12px;border-radius:999px;white-space:nowrap}
+nav.steps a:hover{background:var(--panel)}
+.part{font-size:14px;color:var(--sunink);font-weight:600;margin-bottom:6px}
+.lead{color:var(--muted);max-width:70ch}
+.two{display:grid;gap:28px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:960px){.two{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+th{font-weight:600;font-size:14px;color:var(--muted)}
+td select{padding:7px 8px;font-size:15px;max-width:11.5em}
+td input{width:5.5em;padding:7px 9px}
+.ok{color:var(--good);font-weight:600}
+.no{color:var(--bad);font-weight:600}
+.tip{background:var(--panel);border-radius:10px;padding:14px 16px;font-size:15px}
+.tip b{color:var(--sunink)}
+.key8{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
+.key8 div{display:grid;justify-items:center;gap:2px;text-align:center;font-size:13px;line-height:1.2;background:#0b1530;color:#e8edf7;border-radius:8px;padding:8px 4px}
+.graphfig{position:relative;height:clamp(340px,48vw,460px);border:1px solid var(--line);border-radius:10px;touch-action:none;cursor:crosshair}
+.graphfig svg{position:absolute;inset:0;width:100%;height:100%}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+.labels{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(12em,1fr));margin-bottom:12px}
+.labels label{display:grid;gap:3px;font-size:14px;color:var(--muted)}
+.msg{font-size:15px;min-height:1.5em;margin-top:8px}
+.qa{display:grid;gap:14px;margin-top:10px}
+.qa label{display:grid;gap:6px;font-weight:500}
+.qa label span{font-weight:400;color:var(--muted);font-size:14px}
+.alt{background:var(--panel)}
+.alt .key8 div{background:#0f1d3d}
+.q3{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(15em,1fr))}
+.q3 label{display:grid;gap:4px;font-size:15px;grid-template-rows:1fr auto}
+.cals{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
+.cal{background:var(--navy);color:#e8edf7;border-radius:10px;padding:10px}
+.cal h4{margin:2px 4px 8px;font-size:16px}
+.cal table{table-layout:fixed;font-size:12px}
+.cal th{color:#9aa6c3;text-align:center;padding:2px;border:0;font-size:12px}
+.cal td{text-align:center;padding:3px 1px;border:0;vertical-align:top;line-height:1.1}
+.cal td svg{display:block;margin:2px auto 1px;width:28px;height:28px}
+.cal td small{display:block;color:var(--sun);font-size:10px;font-weight:600;min-height:12px}
+.ns{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));margin-top:12px}
+.nsbox{background:var(--navy);color:#e8edf7;border-radius:10px;padding:14px;text-align:center}
+.nsbox .pic{width:min(200px,70%);aspect-ratio:1/1;margin:8px auto;display:grid;place-items:center;background:#050a18;border-radius:50%;padding:6%}
+.nsbox .pic svg{width:100%;height:100%}
+.nsbox .hide{color:#9aa6c3;font-size:40px;font-weight:700}
+.picks{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(8.5em,1fr));margin-top:8px}
+.picks label{display:grid;justify-items:center;gap:6px;border:1.5px solid var(--line);border-radius:10px;padding:10px;cursor:pointer;font-size:14px;text-align:center}
+.picks label:has(input:checked){border-color:var(--sun);background:color-mix(in srgb,var(--sun) 12%,transparent)}
+.picks input{width:20px;height:20px;accent-color:var(--sun)}
+.picks svg{width:64px;height:64px;background:#050a18;border-radius:50%;padding:4px}
+.lab{background:var(--navy);color:#eef2fb}
+.lab .lead{color:#b9c4de}
+.lab table th{color:#b9c4de}
+.lab table td,.lab table th{border-color:#2c3f70}
+.lab .tip{background:#152754}
+.simgrid{display:grid;gap:20px;grid-template-columns:minmax(0,1fr);margin-top:18px}
+@media(min-width:860px){.simgrid{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}}
+.simgrid .space{max-width:600px;margin:0 auto}
+.sky{display:block;width:100%;max-width:980px;margin:0 auto;aspect-ratio:600/230;border-radius:8px}
+.posbtns{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.posbtns button{min-width:44px;padding:8px 0;width:44px}
+.passage{border-left:4px solid var(--sun);padding:6px 0 6px 16px;max-width:72ch}
+.done{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+footer{color:var(--muted);font-size:14px}
+.howto{background:var(--panel);border-radius:10px;padding:16px 18px;margin:18px 0;max-width:880px;border:1px solid var(--line)}
+.howto h3{margin:0 0 8px;font-size:18px}
+.howto ol{margin:0;padding:0;list-style:none;counter-reset:s}
+.howto li{counter-increment:s;position:relative;padding:7px 0 7px 42px}
+.howto li::before{content:counter(s);position:absolute;left:0;top:6px;width:29px;height:29px;border-radius:50%;background:var(--sun);color:#1a1200;font-weight:700;display:grid;place-items:center;font-size:14px}
+.howto .dw{margin-top:10px;padding-top:10px;border-top:1px solid var(--line);font-weight:600}
+.howto .dw::before{content:"✓ ";color:var(--good)}
+.lab .howto{background:#152754;border-color:#2c3f70}
+.lab .howto .dw{border-color:#2c3f70}
+.lab .howto .dw::before{color:#5fd07a}
+.hint{font-size:14px;color:var(--muted);font-weight:400}
+.lab .hint,.lab .qa label span{color:#b9c4de}
+kbd{font:600 13px Lexend,system-ui,sans-serif;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:1px 6px;white-space:nowrap}
+.plan{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));margin-top:16px}
+.plan div{border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.plan b{display:block;font-size:17px;margin-bottom:4px}
+.ck{display:grid;gap:22px;grid-template-columns:minmax(0,1fr)}
+.task{border:1px solid var(--line);border-radius:10px;padding:16px 18px;background:var(--bg)}
+.task h3{margin:0 0 6px}
+.taskA{display:grid;gap:16px;grid-template-columns:minmax(0,1fr);align-items:start}
+@media(min-width:760px){.taskA{grid-template-columns:minmax(0,1fr) minmax(0,2fr)}}
+.taskA .target{background:#050a18;border-radius:10px;padding:14px;display:grid;justify-items:center;gap:6px;color:#e8edf7;text-align:center;font-size:14px}
+.taskA .target svg{width:min(160px,60%);height:auto}
+.mini{display:block;width:100%;max-width:440px;aspect-ratio:1/1;border-radius:10px;background:#0b1530}
+.spot{cursor:pointer}
+.statements{display:grid;gap:8px;margin:8px 0 12px}
+.statements p{margin:0;padding:8px 12px;background:var(--panel);border-radius:8px;font-size:15px}
+.checks{display:grid;gap:8px;margin:8px 0}
+.checks label{display:flex;gap:10px;align-items:center;font-size:16px}
+.checks input{width:22px;height:22px;accent-color:var(--sun)}
+.modelwrap{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){.modelwrap{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}}
+.modelfig{position:relative;aspect-ratio:1/1;max-width:560px;width:100%;background:#0b1530;border-radius:10px}
+.modelfig>svg{position:absolute;inset:0;width:100%;height:100%}
+.zone{position:absolute;width:15%;height:15%;display:grid;place-items:center;padding:2px;border:2px dashed #ffc94d;border-radius:50%;background:rgba(15,29,61,.9);color:#ffc94d;font:700 14px Lexend,system-ui,sans-serif;cursor:pointer;min-height:0}
+.zone svg{width:100%;height:100%}
+.zone.filled{border-style:solid}
+.zone.right{border-color:#5fd07a;border-width:3px}
+.zone.wrong{border-color:#ff7b7b;border-width:3px}
+.lbls{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;align-content:start}
+.lbls button{padding:6px;border-radius:12px;min-height:0;aspect-ratio:1/1;background:#050a18;border-color:#3a4f86}
+.lbls button svg{width:100%;height:100%;display:block}
+.lbls button.sel{border-color:var(--sun);border-width:3px;box-shadow:0 0 0 3px color-mix(in srgb,var(--sun) 40%,transparent)}
+.lab input,.lab select,.lab textarea,.hero input{background:#16285a;color:#fff;border:1px solid #3a4f86}
+.qa select{max-width:30em}
+@media(max-width:600px){th,td{padding:6px 4px}table{font-size:14px}td select{max-width:9.5em;font-size:14px}}
+</style></head>
+<body>
+
+<header class="band hero">
+ <div class="wrap">
+  <h1>Phases of the Moon</h1>
+  <p class="q">Module 11 Space · Concept 2, Cycle 1. How can we use a model to explain the relationship between the positions of the Earth, Sun and Moon in the moon phase cycle? Read a month of real Moon observations, graph them, then use the model to explain why the Moon seems to change shape.</p>
+  <p class="q" style="color:#fff;font-weight:500">Start by reading the "Start here" directions just below the model.</p>
+  <div class="who">
+   <label>Your name<input id="sname" data-save="name" autocomplete="off" placeholder="First and last name" style="width:15em"></label>
+   <label>Class period<input data-save="period" autocomplete="off" style="width:6em"></label>
+  </div>
+  <div class="mapgrid">
+   <div>
+    <div class="views">
+     <div class="vpanel">
+      <h3>Space view</h3>
+      <p class="sub">Looking down on Earth's North Pole. Drag the Moon around its orbit. Not to scale.</p>
+      <svg class="space" id="space1" viewBox="0 0 400 400" role="img" aria-label="Space view of the Sun, Earth and Moon"></svg>
+     </div>
+     <div class="vpanel">
+      <h3>Earth view</h3>
+      <p class="sub viewWho">What you see in the sky from St. Louis (Northern Hemisphere)</p>
+      <div class="eview" id="eview1"></div>
+      <div class="readout eout"></div>
+     </div>
+    </div>
+    <div class="ctrl">
+     <label>Day of the Moon's cycle <b class="dLbl"></b><input type="range" min="0" max="29.5" step="0.1" class="dsync" aria-label="Day of the Moon's cycle"></label>
+    </div>
+    <div class="ctrl">
+     <button class="go playM">Play a month</button>
+     <button class="tonight">Tonight's Moon</button>
+     <button class="southBtn" aria-pressed="false">View from Southern Hemisphere</button>
+    </div>
+   </div>
+   <aside class="ladder">
+    <h3>The moon phase cycle</h3>
+    <p class="sub">About 29.5 days from one new moon to the next. Bars show how much of the Moon's face looks lit from Earth. Yellow is where the model is now.</p>
+    <div id="ladder"></div>
+   </aside>
+  </div>
+ </div>
+</header>
+
+<section class="band" id="start"><div class="wrap">
+ <h2>Start here</h2>
+ <p class="lead">Your teacher may not be here to help, so every part has numbered directions. Do the steps in order and do not skip any. This lab takes about three class periods.</p>
+ <div class="plan">
+  <div><b>Day 1</b>Warm-up, Part 1 (read the moon log) and Part 2 (graph it). Then do Part 6 to turn in what you finished.</div>
+  <div><b>Day 2</b>Part 3 (find the pattern) and Part 4 (model lab). Then do Part 6 again.</div>
+  <div><b>Day 3</b>Part 5 (check yourself). Then do Part 6 one last time to turn in everything.</div>
+ </div>
+ <div class="howto">
+  <h3>Before you begin</h3>
+  <ol>
+   <li>Scroll to the very top of the page. Type your first and last name in the <b>Your name</b> box and your <b>Class period</b>.</li>
+   <li>Use the same computer and the same browser every day. Your answers save automatically, but <b>only on this device</b>. If you use a different computer, your answers will not be there.</li>
+   <li>Use the gray buttons at the top of the page (1 · Moon log, 2 · Graph it …) to jump to each part.</li>
+   <li>Stuck? Read the step again, look at the hint, then ask someone in your group. If you are still stuck, write your question in the answer box and keep going.</li>
+  </ol>
+ </div>
+ <div class="howto">
+  <h3>Warm-up: explore the model (3 minutes)</h3>
+  <ol>
+   <li>Look at the <b>Space view</b> at the top of the page. The Sun is off to the left, shining to the right. Earth is in the middle. The small ball on the dashed circle is the Moon.</li>
+   <li>Click <b>Play a month</b>. Watch the Moon travel around Earth. At the same time, watch the <b>Earth view</b>: that is how the Moon looks in our sky. Click <b>Pause</b>.</li>
+   <li>Drag the Moon with your finger or mouse to a new spot on its orbit. Watch the Earth view change.</li>
+   <li>Look at the <b>moon phase cycle</b> list. The yellow row tells you the name of the phase the model is showing now.</li>
+   <li>Click <b>Tonight's Moon</b> to see what the Moon looks like tonight.</li>
+  </ol>
+  <p class="dw">You're ready for Part 1 when your name and class period are typed.</p>
+ </div>
+</div></section>
+
+<nav class="steps" aria-label="Steps"><div class="wrap">
+ <a href="#start">Start here</a><a href="#log">1 · Moon log</a><a href="#graph">2 · Graph it</a><a href="#pattern">3 · Find the pattern</a><a href="#why">4 · Why? Model lab</a><a href="#check">5 · Check yourself</a><a href="#finish">6 · Turn in</a>
+</div></nav>
+
+<section class="band" id="log"><div class="wrap two">
+ <div>
+  <div class="part">Part 1</div>
+  <h2>Read the moon log</h2>
+  <p class="lead">A student looked at the Moon at 8 PM on 12 nights from November 9 to December 8, 2026, in St. Louis. The pictures and the percent lit come from real Moon data for those nights.</p>
+  <div class="howto">
+   <h3>Directions: Part 1</h3>
+   <ol>
+    <li>Look at the first row, <b>Nov 9</b>. Look at the Moon picture and the <b>% lit</b>.</li>
+    <li>Find the picture in the <b>Phase picture key</b> below that matches best. Choose that name in the <b>Phase name</b> menu.</li>
+    <li>In the <b>Which side is lit?</b> menu, choose <b>Right</b>, <b>Left</b>, <b>All</b> (the whole face is lit) or <b>None</b> (dark).</li>
+    <li>Do the same for every row, down to <b>Dec 8</b>.</li>
+    <li>Click <b>Check my log</b>. Any row that says <b>Try again</b> has a mistake. Compare the picture with the key again and fix it.</li>
+    <li>Answer questions <b>1A</b> and <b>1B</b> in complete sentences. Look for patterns: when was the Moon brightest? Darkest? Which side was lit before and after the brightest night?</li>
+   </ol>
+   <p class="dw">Done when the check says 12 of 12 correct and 1A and 1B are answered.</p>
+  </div>
+  <div class="tip"><b>Phase picture key</b> (how each phase looks from St. Louis)
+   <div class="key8" id="key8"></div>
+  </div>
+  <div class="qa">
+   <label>1A. Something you notice or wonder about the moon log<textarea data-save="q1a"></textarea></label>
+   <label>1B. Something else you notice or wonder<textarea data-save="q1b"></textarea></label>
+  </div>
+ </div>
+ <div>
+  <h3 style="margin-top:0">Moon log: St. Louis, 8 PM</h3>
+  <div class="scroll"><table>
+   <thead><tr><th>Date</th><th>Moon</th><th>% lit</th><th>Phase name</th><th>Which side is lit?</th><th></th></tr></thead>
+   <tbody id="logBody"></tbody>
+  </table></div>
+  <div class="row"><button class="go" id="logCheck">Check my log</button><span class="msg" id="logMsg"></span></div>
+ </div>
+</div></section>
+
+<section class="band alt" id="graph"><div class="wrap">
+ <div class="part">Part 2</div>
+ <h2>Graph the moon log</h2>
+ <p class="lead">Click on each date's line to plot how much of the Moon was lit (drag to adjust). The scale is 1 grid line = 10%, from 0% to 100%. Give your graph a title and label both axes.</p>
+ <div class="howto">
+  <h3>Directions: Part 2</h3>
+  <ol>
+   <li><b>Decide your axes.</b> What changes on its own as time passes (the date), and what are we measuring (percent of the Moon lit)? Dates go across the bottom on the <b>x-axis</b>. Percent lit goes up the side on the <b>y-axis</b>.</li>
+   <li>Type a <b>title</b> that says what the graph shows and where (example: "Percent of the Moon Lit in St. Louis, Nov–Dec 2026").</li>
+   <li>Type an <b>x-axis label</b> and a <b>y-axis label</b>. Include the unit for the y-axis (%).</li>
+   <li>Plot Nov 9: find its <b>% lit</b> in your Part 1 table. Click on the <b>Nov 9</b> line at that height. The message under the graph tells you the exact value you placed.</li>
+   <li>If the point is not at the right height, <b>drag it</b> up or down. You can be within 5%.</li>
+   <li>Plot every date the same way. The line connects the points for you. Made a mistake? Click <b>Undo</b>.</li>
+   <li>Click <b>Check my graph</b>. Points with a <b>red ring</b> are in the wrong spot, so move them. Green rings are correct.</li>
+   <li>Take a screenshot of your graph to turn in. Chromebook: <kbd>Ctrl</kbd> + <kbd>Show windows</kbd>. Windows: <kbd>Windows</kbd> + <kbd>Shift</kbd> + <kbd>S</kbd>. Mac: <kbd>Cmd</kbd> + <kbd>Shift</kbd> + <kbd>4</kbd>.</li>
+   <li>Answer questions <b>2A</b> and <b>2B</b>. Describe the shape of your line. When does it go up? Down?</li>
+  </ol>
+  <p class="dw">Done when the check says 12 of 12, the graph has a title and both axis labels, you have a screenshot, and 2A and 2B are answered.</p>
+ </div>
+ <div class="labels">
+  <label>Graph title<input id="gTitle" data-save="gTitle" placeholder="e.g. Percent of the Moon Lit in ..."></label>
+  <label>X-axis label<input id="gX" data-save="gX" placeholder="What goes across the bottom?"></label>
+  <label>Y-axis label<input id="gY" data-save="gY" placeholder="What goes up the side?"></label>
+ </div>
+ <div class="graphfig" id="gfig"><svg id="gsvg" role="img" aria-label="Your moon graph"></svg></div>
+ <div class="row">
+  <button class="go" id="gCheck">Check my graph</button>
+  <button id="gUndo">Undo</button>
+  <button id="gClear">Clear</button>
+ </div>
+ <div class="msg" id="gMsg"></div>
+ <div class="qa">
+  <label>2A. Something you notice or wonder about your graph. Do you see a pattern?<textarea data-save="q2a"></textarea></label>
+  <label>2B. Predict: if the student kept the log going past December 8, what would the graph do next? Why?<textarea data-save="q2b"></textarea></label>
+ </div>
+</div></section>
+
+<section class="band" id="pattern"><div class="wrap">
+ <div class="part">Part 3</div>
+ <h2>Find the pattern</h2>
+ <p class="lead">Is the moon log a one-time thing, or does it repeat? And does everyone on Earth see the same Moon on the same night?</p>
+ <div class="howto">
+  <h3>Directions: Part 3</h3>
+  <ol>
+   <li>Answer question 3 using your graph from Part 2. Choose from the menus, then click <b>Check question 3</b>.</li>
+   <li>Answer question 4.</li>
+   <li>Look at the three <b>moon calendars</b>. Each square shows the Moon at 8 PM that night. The yellow words mark the four main phases.</li>
+   <li>For question 5, count the days from one full moon to the next. Then use your answers to predict the next full moon in February. Click <b>Check question 5</b>.</li>
+   <li>Answer question 6.</li>
+   <li><b>Predict first.</b> Look at the St. Louis Moon in the <b>North vs. South</b> boxes. Choose what you think the same Moon looks like from Hobart, Australia (Southern Hemisphere). Then click <b>Reveal Hobart's Moon</b>.</li>
+   <li>Answer questions 7 and 8.</li>
+  </ol>
+  <p class="dw">Done when questions 3 through 8 and your prediction are answered.</p>
+ </div>
+
+ <h3>3. Use your graph</h3>
+ <div class="q3" id="q3"></div>
+ <div class="row"><button id="q3check">Check question 3</button><span class="msg" id="q3msg"></span></div>
+ <div class="qa">
+  <label>4. Describe the pattern in how much of the Moon was lit from November 9 to December 8.<span>Hint: use the words waxing, waning, full moon and new moon. Tell when each happened.</span><textarea data-save="q4"></textarea></label>
+ </div>
+
+ <h3>Moon calendars: St. Louis, 8 PM</h3>
+ <div class="cals" id="cals"></div>
+ <p style="font-weight:500;margin-top:18px">5. How long is the moon phase cycle?</p>
+ <div class="scroll"><table style="max-width:640px"><tbody>
+  <tr><td>Days from the full moon on <b>Nov 24</b> to the full moon on <b>Dec 23</b></td><td><input id="q5a" data-save="q5a" inputmode="numeric" aria-label="Days from Nov 24 to Dec 23"></td></tr>
+  <tr><td>Days from the full moon on <b>Dec 23</b> to the full moon on <b>Jan 22</b></td><td><input id="q5b" data-save="q5b" inputmode="numeric" aria-label="Days from Dec 23 to Jan 22"></td></tr>
+  <tr><td>Predict: the next full moon will be on <b>February __</b></td><td><input id="q5c" data-save="q5c" inputmode="numeric" aria-label="February date of next full moon"></td></tr>
+ </tbody></table></div>
+ <div class="row"><button id="q5check">Check question 5</button><span class="msg" id="q5msg"></span></div>
+ <div class="qa">
+  <label>6. Look at the order of the phases on the calendars. Does the Moon ever go straight from full moon to new moon? What order do the phases always follow?<textarea data-save="q6"></textarea></label>
+ </div>
+
+ <h3>North vs. South: the same night, November 20</h3>
+ <p class="lead">In St. Louis, students saw this Moon. On the same night, students in Hobart, Australia, south of the equator, looked up too.</p>
+ <div class="ns">
+  <div class="nsbox"><b>St. Louis, MO</b><br><span class="hint" style="color:#b9c4de">Northern Hemisphere</span><div class="pic" id="nsN"></div></div>
+  <div class="nsbox"><b>Hobart, Australia</b><br><span class="hint" style="color:#b9c4de">Southern Hemisphere</span><div class="pic" id="nsS"><span class="hide">?</span></div></div>
+ </div>
+ <p style="font-weight:500;margin-top:14px">My prediction: what does Hobart's Moon look like?</p>
+ <div class="picks" id="nsPicks"></div>
+ <div class="row"><button class="go" id="nsReveal" aria-pressed="false">Reveal Hobart's Moon</button><span class="msg" id="nsMsg"></span></div>
+ <div class="qa">
+  <label>7. Did Hobart see the same phase as St. Louis on the same night? What was different, and why do you think so?<span>Hint: think about how a person standing in the Southern Hemisphere is "upside down" compared with someone in St. Louis.</span><textarea data-save="q7"></textarea></label>
+  <label>8. From St. Louis, how can you tell a waxing Moon from a waning Moon just by looking at it?<textarea data-save="q8"></textarea></label>
+ </div>
+</div></section>
+
+<section class="band lab" id="why"><div class="wrap">
+ <div class="part" style="color:var(--sun)">Part 4</div>
+ <h2>Why does the Moon change shape? Model lab</h2>
+ <p class="lead">This is the same model as the top of the page, plus a Sky view. Move the Moon, move the Sun, and test a common idea about Earth's shadow.</p>
+ <div class="howto">
+  <h3>Directions: Part 4</h3>
+  <p>Do the five experiments in order. Write what you find in the <b>Model notes</b> below the model.</p>
+  <p style="margin-top:12px"><b>Experiment 1: What lights the Moon?</b></p>
+  <ol>
+   <li>Click position button <b>1</b>, then <b>3</b>, <b>5</b> and <b>7</b>. Each time, look at the Moon in the Space view. Which side of the Moon is bright?</li>
+   <li>Click <b>Show the half we see</b>. The blue curve marks the half of the Moon that faces Earth. That is the only half anyone on Earth can see.</li>
+   <li>Click positions <b>1</b> through <b>8</b> again. Compare the lit half with the half we see. Answer the Experiment 1 notes.</li>
+  </ol>
+  <p style="margin-top:12px"><b>Experiment 2: Where is the Moon for each phase?</b></p>
+  <ol>
+   <li>Make sure the Sun is on the <b>left</b> (the button says <b>Move the Sun to the right</b>).</li>
+   <li>Click position <b>1</b>. Read the phase name and the % lit under the Earth view. Write them in row 1 of the <b>Position table</b>. Choose which side looks lit.</li>
+   <li>Do the same for positions <b>2</b> through <b>8</b>. Then click <b>Check my table</b> and fix any row that says Try again.</li>
+  </ol>
+  <p style="margin-top:12px"><b>Experiment 3: What if the Sun is on the other side?</b></p>
+  <ol>
+   <li>Click <b>Move the Sun to the right</b>.</li>
+   <li>Click positions <b>1</b> through <b>8</b>. Find which position is now the <b>full moon</b> and which is the <b>new moon</b>. Write them in the notes.</li>
+   <li>Click <b>Move the Sun to the left</b> before you go on.</li>
+  </ol>
+  <p style="margin-top:12px"><b>Experiment 4: Is it Earth's shadow?</b></p>
+  <ol>
+   <li>Some people think Earth's shadow makes the dark part of the Moon. Let's test it. Click <b>Show Earth's shadow</b>.</li>
+   <li>Click <b>Play a month</b>. Watch where Earth's shadow points and when it touches the Moon. Click <b>Pause</b>.</li>
+   <li>Click position <b>2</b> (a crescent). Is the Moon anywhere near the shadow? Answer the Experiment 4 notes.</li>
+  </ol>
+  <p style="margin-top:12px"><b>Experiment 5: Which way does the Moon move, and when does it rise?</b></p>
+  <ol>
+   <li>Click <b>Show the crater</b>. Click <b>Play a month</b>. Watch the red crater. Does it always face Earth? Watch which way the Moon goes around Earth. Click <b>Pause</b>.</li>
+   <li>Scroll to the <b>Sky view</b>. It shows the sky in St. Louis at sunset, looking south. The Sun is setting in the west.</li>
+   <li>Click position <b>3</b> (first quarter). Write where the Moon is at sunset and the <b>moonrise</b> time. Do the same for position <b>5</b> (full) and position <b>7</b> (third quarter).</li>
+   <li>Click positions <b>2</b>, <b>3</b>, <b>4</b>, <b>5</b> in order. Each is a few days later. Which way does the Moon move in the sky from one evening to the next?</li>
+  </ol>
+  <p class="dw">Done when all the Model notes are filled in and question 9 is answered.</p>
+ </div>
+ <div class="ctrl">
+  <label>Day of the Moon's cycle <b class="dLbl"></b><input type="range" min="0" max="29.5" step="0.1" class="dsync" aria-label="Day of the Moon's cycle"></label>
+ </div>
+ <div class="ctrl">
+  <div class="posbtns" id="posbtns"><span style="font-size:14px;margin-right:4px">Go to position</span></div>
+ </div>
+ <div class="ctrl">
+  <button class="go playM">Play a month</button>
+  <button id="sunBtn" aria-pressed="false">Move the Sun to the right</button>
+  <button id="halfBtn" aria-pressed="false">Show the half we see</button>
+  <button id="shadowBtn" aria-pressed="false">Show Earth's shadow</button>
+  <button id="markBtn" aria-pressed="false">Show the crater</button>
+ </div>
+ <div class="simgrid">
+  <div class="vpanel">
+   <h3>Space view</h3>
+   <p class="sub">Looking down on Earth's North Pole. The numbers are positions on the Moon's orbit. Not to scale.</p>
+   <svg class="space" id="space2" viewBox="0 0 400 400" role="img" aria-label="Space view of the Sun, Earth and Moon"></svg>
+  </div>
+  <div class="vpanel">
+   <h3>Earth view</h3>
+   <p class="sub viewWho">What you see in the sky from St. Louis (Northern Hemisphere)</p>
+   <div class="eview" id="eview2"></div>
+   <div class="readout eout"></div>
+  </div>
+ </div>
+ <div class="vpanel" style="margin-top:20px">
+  <h3>Sky view: St. Louis at sunset (about 6 PM), looking south</h3>
+  <p class="sub">The dotted line is the path the Sun and Moon follow across the sky, from east (left) to west (right).</p>
+  <svg class="sky" id="sky" viewBox="0 0 600 230" role="img" aria-label="The Moon's place in the sky at sunset"></svg>
+  <div class="readout" id="skyOut"></div>
+ </div>
+
+ <h3 style="color:#fff">Model notes</h3>
+ <p style="font-weight:600;margin-top:10px">Experiment 1</p>
+ <div class="qa">
+  <label>At every position, how much of the Moon is lit by the Sun?<select data-save="n_half"><option value="">Choose…</option><option>Always half</option><option>More than half at full moon</option><option>It changes every night</option></select></label>
+  <label>Where does moonlight come from?<select data-save="n_light"><option value="">Choose…</option><option>The Moon makes its own light</option><option>Sunlight reflecting off the Moon</option><option>Light from Earth's cities</option></select></label>
+  <label>At position 1, the half we see faces… At position 5, the half we see faces… Explain what that does to the phase.<textarea data-save="n_see" style="min-height:60px"></textarea></label>
+ </div>
+ <p style="font-weight:600;margin-top:18px">Experiment 2: Position table (Sun on the left)</p>
+ <div class="scroll"><table><thead><tr><th>Position</th><th>Phase name</th><th>% lit</th><th>Which side is lit?</th><th></th></tr></thead><tbody id="posBody"></tbody></table></div>
+ <div class="row"><button class="go" id="posCheck">Check my table</button><span class="msg" id="posMsg"></span></div>
+ <p style="font-weight:600;margin-top:18px">Experiment 3: Sun on the right</p>
+ <div class="qa">
+  <label>With the Sun on the right, the full moon is at position…<select data-save="n_fullpos"><option value="">Choose…</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select></label>
+  <label>With the Sun on the right, the new moon is at position…<select data-save="n_newpos"><option value="">Choose…</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select></label>
+  <label>So what decides the phase: where the Moon is compared with Earth only, or where it is compared with both the Sun and Earth? Explain.<textarea data-save="n_sunwhy" style="min-height:60px"></textarea></label>
+ </div>
+ <p style="font-weight:600;margin-top:18px">Experiment 4: Earth's shadow</p>
+ <div class="qa">
+  <label>Earth's shadow can only reach the Moon at…<select data-save="n_shadow"><option value="">Choose…</option><option>Every crescent moon</option><option>First and third quarter</option><option>Full moon, when the three line up exactly</option><option>Every phase</option></select></label>
+  <label>Can Earth's shadow make a crescent Moon? Explain using what you saw.<textarea data-save="n_shadowwhy" style="min-height:60px"></textarea></label>
+ </div>
+ <p style="font-weight:600;margin-top:18px">Experiment 5: Motion and moonrise</p>
+ <div class="qa">
+  <label>Does the red crater always face Earth?<select data-save="n_face"><option value="">Choose…</option><option>Yes, the same side always faces Earth</option><option>No, it turns away sometimes</option></select></label>
+  <label>Seen from above the North Pole, the Moon orbits Earth…<select data-save="n_orbit"><option value="">Choose…</option><option>Clockwise</option><option>Counterclockwise</option></select></label>
+ </div>
+ <div class="scroll"><table style="margin-top:12px"><thead><tr><th>Phase</th><th>Where is the Moon at sunset?</th><th>Moonrise time</th></tr></thead><tbody>
+  <tr><td>First quarter (position 3)</td><td><select data-save="n_sk3" aria-label="First quarter at sunset"></select></td><td><input data-save="n_mr3" aria-label="First quarter moonrise" style="width:7.5em"></td></tr>
+  <tr><td>Full moon (position 5)</td><td><select data-save="n_sk5" aria-label="Full moon at sunset"></select></td><td><input data-save="n_mr5" aria-label="Full moon moonrise" style="width:7.5em"></td></tr>
+  <tr><td>Third quarter (position 7)</td><td><select data-save="n_sk7" aria-label="Third quarter at sunset"></select></td><td><input data-save="n_mr7" aria-label="Third quarter moonrise" style="width:7.5em"></td></tr>
+ </tbody></table></div>
+ <div class="qa">
+  <label>From one evening to the next, the Moon is a little farther toward the…<select data-save="n_east"><option value="">Choose…</option><option>East</option><option>West</option></select></label>
+ </div>
+ <h3 style="color:#fff">Read</h3>
+ <p class="passage">The Moon does not make its own light. Like Earth, it is a ball that is always half lit by the Sun and half dark. The Moon orbits Earth about once a month, moving counterclockwise when seen from above the North Pole, which is toward the east in our sky. As it moves, we see the lit half from a different angle. When the Moon is between Earth and the Sun, its lit half faces away from us and we see a new moon. When Earth is between the Sun and the Moon, the whole lit half faces us and we see a full moon. Earth's shadow does not cause the phases. It only falls on the Moon during a lunar eclipse, which you will study next.</p>
+ <div class="qa">
+  <label>9. Using your graph, the calendars, the model and the passage, write a paragraph: Why does the Moon seem to change shape in a pattern that repeats about every 29.5 days?<span>A strong answer (1) says the Sun always lights half of the Moon, (2) says the Moon orbits Earth counterclockwise (east), (3) explains that we see different amounts of the lit half because of the Moon's position in its orbit, (4) explains why Earth's shadow is not the cause, and (5) uses evidence from your graph or your Position table.</span><textarea data-save="q9" style="min-height:140px"></textarea></label>
+ </div>
+</div></section>
+
+<section class="band alt" id="check"><div class="wrap">
+ <div class="part">Part 5</div>
+ <h2>Check yourself</h2>
+ <p class="lead">Practice for the moon phase questions on the Space Concept 1–2 test. Some of these use the Sun on the <b>right</b>, so you have to think it through instead of remembering a picture.</p>
+ <div class="howto">
+  <h3>Directions: Part 5</h3>
+  <ol>
+   <li>Do Tasks A through D in order. Each task has its own steps.</li>
+   <li>Try each task on your own first. Only click a <b>Check</b> button after you have made your choice.</li>
+   <li>If a check says you're wrong, read the feedback, go back to the model in Part 4, and try again.</li>
+   <li>Write every "why" answer in complete sentences. These are the kinds of answers you will write on the test.</li>
+  </ol>
+  <p class="dw">Done when all four tasks are complete.</p>
+ </div>
+ <div class="ck">
+  <div class="task">
+   <h3>Task A: Where is the Moon?</h3>
+   <p>(1) Look at the Moon picture: that is how the Moon looks from St. Louis. (2) Look at where the Sun is in the space view. (3) Click the dashed circle where the Moon must be. (4) Click <b>Check</b>. Do Moon 1, then Moon 2.</p>
+   <div class="row" style="margin:0 0 12px"><button class="tAround" data-r="0" aria-pressed="true">Moon 1</button><button class="tAround" data-r="1" aria-pressed="false">Moon 2</button></div>
+   <div class="taskA">
+    <div class="target"><b id="tAname">Moon 1</b><span id="tApic"></span><span>Seen from St. Louis</span></div>
+    <div><svg class="mini" id="tAsvg" viewBox="0 0 400 400" role="img" aria-label="Space view: click where the Moon must be"></svg></div>
+   </div>
+   <div class="row"><button class="go" id="tAcheck">Check</button><span class="msg" id="tAmsg"></span></div>
+   <div class="qa"><label>Explain how you knew where Moon 2 must be. Use the words Sun, lit half and orbit.<textarea data-save="tA_why"></textarea></label></div>
+  </div>
+  <div class="task">
+   <h3>Task B: Back to the probe</h3>
+   <p>Four students tried to explain why the Moon seems to change shape.</p>
+   <div class="statements">
+    <p><b>Student A:</b> Earth's shadow covers part of the Moon. The more shadow there is, the less Moon we see.</p>
+    <p><b>Student B:</b> Clouds block part of the Moon, so we only see part of it.</p>
+    <p><b>Student C:</b> The Sun always lights half of the Moon. As the Moon orbits Earth, we see different amounts of that lit half.</p>
+    <p><b>Student D:</b> The Moon makes its own light, and it gets brighter and dimmer during the month.</p>
+   </div>
+   <div class="qa">
+    <label>Which student is correct?<select data-save="p_student" id="pStudent"><option value="">Choose…</option><option>Student A</option><option>Student B</option><option>Student C</option><option>Student D</option></select></label>
+    <label>Explain why that student is correct, and what is wrong with each of the others. Use evidence from the model.<textarea data-save="p_why"></textarea></label>
+   </div>
+   <div class="row"><button id="pCheck">Check my choice</button><span class="msg" id="pMsg"></span></div>
+  </div>
+  <div class="task">
+   <h3>Task C: What causes moon phases?</h3>
+   <p>Which of these cause the pattern of moon phases? <b>Check all that apply</b>, then click Check.</p>
+   <div class="checks">
+    <label><input type="checkbox" id="fa"> a. The Moon's position in its orbit around Earth</label>
+    <label><input type="checkbox" id="fb"> b. Earth's shadow falling on the Moon</label>
+    <label><input type="checkbox" id="fc"> c. The Sun lighting half of the Moon</label>
+    <label><input type="checkbox" id="fd"> d. The tilt of Earth's axis</label>
+    <label><input type="checkbox" id="fe"> e. The Moon spinning faster some nights</label>
+   </div>
+   <div class="row"><button id="fCheck">Check</button></div>
+   <p class="msg" id="fMsg"></p>
+  </div>
+  <div class="task">
+   <h3>Task D: Draw the alignment</h3>
+   <p>This space view has the Sun on the <b>right</b>. Each Moon shows its lit half from space. Show how each one looks from St. Louis: (1) click a Moon picture (beside the model, or below it on a phone), (2) click the dashed circle next to the Moon it belongs to. Click a filled circle to empty it. (3) Click <b>Check my model</b>. (4) Take a screenshot when it's right.</p>
+   <div class="modelwrap">
+    <div class="modelfig" id="modelfig"><svg viewBox="0 0 400 400" id="tDsvg" aria-hidden="true"></svg></div>
+    <div>
+     <div class="lbls" id="lbls"></div>
+     <div class="row"><button class="go" id="mCheck">Check my model</button><button id="mClear">Start over</button></div>
+     <p class="msg" id="mMsg"></p>
+    </div>
+   </div>
+  </div>
+ </div>
+</div></section>
+
+<section class="band" id="finish"><div class="wrap">
+ <h2>Turn in your work</h2>
+ <p class="lead">Do this at the end of <b>every</b> class period, even if you are not finished.</p>
+ <div class="howto">
+  <h3>Directions: Part 6</h3>
+  <ol>
+   <li>Scroll up and check that your name is typed at the top of the page.</li>
+   <li>Click <b>Copy my answers</b> below. A box with all of your answers will appear.</li>
+   <li>If the message says <b>Copied!</b>, go to step 4. If not, click inside the box, press <kbd>Ctrl</kbd> + <kbd>A</kbd> to select everything, then <kbd>Ctrl</kbd> + <kbd>C</kbd> to copy. (On a Mac use <kbd>Cmd</kbd> instead of <kbd>Ctrl</kbd>.)</li>
+   <li>Open the assignment from your teacher in Canvas.</li>
+   <li>Paste your answers with <kbd>Ctrl</kbd> + <kbd>V</kbd>. Also attach your graph screenshot from Part 2 and your Task D screenshot.</li>
+   <li>Click <b>Turn in</b> (or <b>Submit</b>). On Days 2 and 3, paste your new copy so your teacher sees all of your work.</li>
+  </ol>
+  <p class="dw">Done when your answers and screenshots are turned in.</p>
+ </div>
+ <div class="done"><button class="go" id="copyBtn">Copy my answers</button><span class="msg" id="copyMsg"></span></div>
+ <textarea id="copyBox" readonly hidden style="min-height:240px;margin-top:12px"></textarea>
+ <footer style="margin-top:28px">Moon log and calendars: main phase times from the U.S. Naval Observatory (November 2026 to March 2027), shown for 8 PM in St. Louis. The model is simplified and not to scale. The real Moon's orbit is tilted a little, so most months it passes above or below Earth's shadow, which is why there is not an eclipse every full moon.</footer>
+</div></section>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const P=29.530588853, RAD=Math.PI/180;
+const NAMES=['New Moon','Waxing Crescent','First Quarter','Waxing Gibbous','Full Moon','Waning Gibbous','Third Quarter','Waning Crescent'];
+const SIDES=['Right','Left','All','None'];
+const norm=a=>((a%360)+360)%360;
+const idxOf=th=>Math.round(norm(th)/45)%8;
+const litPct=th=>Math.round((1-Math.cos(th*RAD))/2*100);
+const sideOf=th=>{const i=idxOf(th);return i===0?'None':i===4?'All':i<4?'Right':'Left'};
+
+/* real main-phase times (UT, USNO); angle 0 = new, 90 = first quarter, ... */
+const PHT=[['2026-11-01T20:28Z',270],['2026-11-09T07:02Z',360],['2026-11-17T11:48Z',450],['2026-11-24T14:53Z',540],['2026-12-01T06:08Z',630],['2026-12-09T00:52Z',720],['2026-12-17T05:42Z',810],['2026-12-24T01:28Z',900],['2026-12-30T18:59Z',990],['2027-01-07T20:24Z',1080],['2027-01-15T20:34Z',1170],['2027-01-22T12:17Z',1260],['2027-01-29T10:55Z',1350],['2027-02-06T15:56Z',1440],['2027-02-14T07:58Z',1530],['2027-02-20T23:23Z',1620],['2027-02-28T05:16Z',1710],['2027-03-08T09:29Z',1800]].map(([t,a])=>[Date.parse(t),a]);
+function angAt(ms){
+ for(let i=0;i<PHT.length-1;i++){const[a,x]=PHT[i],[b,y]=PHT[i+1];if(ms>=a&&ms<=b)return norm(x+(y-x)*(ms-a)/(b-a))}
+ return norm((ms-Date.parse('2026-11-09T07:02Z'))/864e5/P*360);
+}
+const at8pm=(y,m,d)=>angAt(Date.UTC(y,m,d+1,2,0)); // 8 PM CST = 02:00 UT next day
+
+/* ---------- drawing ---------- */
+function moonSVG(th,o={}){
+ th=norm(th);const r=46,c=Math.cos(th*RAD),rx=Math.abs(c)*r,wax=th<180;
+ const path=`M0 ${-r}A${r} ${r} 0 0 1 0 ${r}A${rx.toFixed(2)} ${r} 0 0 ${c>0?0:1} 0 ${-r}Z`;
+ const cr='<g fill="#000" opacity=".13"><circle cx="-14" cy="-16" r="9"/><circle cx="12" cy="10" r="12"/><circle cx="-18" cy="18" r="6"/><circle cx="20" cy="-20" r="5"/><circle cx="2" cy="-30" r="4"/><circle cx="-30" cy="0" r="5"/></g>';
+ const sz=o.size?` width="${o.size}" height="${o.size}"`:'';
+ return `<svg viewBox="-50 -50 100 100"${sz} role="img" aria-label="${o.label||'Moon picture'}"><g${o.south?' transform="rotate(180)"':''}><circle r="${r}" fill="#272f48" stroke="#5a6688" stroke-width="1.2"/><path d="${path}" fill="#ecebe4"${wax?'':' transform="scale(-1,1)"'}/>${cr}</g></svg>`;
+}
+function spaceInner(o){
+ const cx=200,cy=200,R=o.R||135,ER=o.ER||30,mr=o.mr||17,sunA=o.sunRight?0:180,dir=o.sunRight?-1:1;
+ let s='';
+ const sx=o.sunRight?432:-32;
+ s+=`<circle cx="${sx}" cy="200" r="74" fill="#f4a300" opacity=".22"/><circle cx="${sx}" cy="200" r="58" fill="#f4a300"/>`;
+ for(const y of [72,140,260,328]){const x1=o.sunRight?392:8,x2=o.sunRight?344:56;s+=`<line x1="${x1}" y1="${y}" x2="${x2-dir*8}" y2="${y}" stroke="#ffc94d" stroke-width="2.5"/><path d="M${x2} ${y}L${x2-dir*11} ${y-6}L${x2-dir*11} ${y+6}Z" fill="#ffc94d"/>`}
+ s+=`<text x="${o.sunRight?368:32}" y="40" fill="#ffc94d" font-size="13" font-family="Lexend,sans-serif" text-anchor="middle">Sunlight</text>`;
+ if(o.shadow)s+=`<path d="M${cx} ${cy-ER}L${cx+dir*196} ${cy-ER*.7}L${cx+dir*196} ${cy+ER*.7}L${cx} ${cy+ER}Z" fill="#000" opacity=".55"/><text x="${cx+dir*(R+28)}" y="${cy-ER-6}" fill="#9aa6c3" font-size="11" font-family="Lexend,sans-serif" text-anchor="middle">Earth's shadow</text>`;
+ s+=`<circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="#fff" stroke-opacity=".35" stroke-dasharray="4 6"/>`;
+ s+=`<path d="M${cx-9} ${cy-R}l13 -7v14z" fill="#fff" opacity=".7"/>`;
+ // Earth
+ s+=`<circle cx="${cx}" cy="${cy}" r="${ER}" fill="#13224a" stroke="#8fa3cc" stroke-width="1"/><path d="M${cx} ${cy-ER}A${ER} ${ER} 0 0 ${o.sunRight?1:0} ${cx} ${cy+ER}Z" fill="#5c97d6"/><circle cx="${cx}" cy="${cy}" r="3" fill="#fff"/>`;
+ if(!o.noSpin)s+=`<path d="M${cx+35} ${cy-20}A40 40 0 0 0 ${cx-35} ${cy-20}" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="2"/><path d="M${cx-38} ${cy-11}L${cx-42} ${cy-24}L${cx-30} ${cy-22}Z" fill="#fff" opacity=".6"/>`;
+ s+=`<text x="${cx}" y="${cy+ER+16}" fill="#cfd8ee" font-size="12" font-family="Lexend,sans-serif" text-anchor="middle">Earth</text>`;
+ if(o.nums)for(let i=0;i<8;i++){const p=(180+45*i)*RAD,x=cx+R*Math.cos(p),y=cy-R*Math.sin(p);s+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="11" fill="#16285a" stroke="#fff" stroke-opacity=".55"/><text x="${x.toFixed(1)}" y="${(y+4.5).toFixed(1)}" fill="#fff" font-size="13" font-weight="600" font-family="Lexend,sans-serif" text-anchor="middle">${i+1}</text>`}
+ for(const th of (o.moons||[])){
+  const p=(sunA+th)*RAD,mx=cx+R*Math.cos(p),my=cy-R*Math.sin(p);
+  s+=moonSpace(mx,my,mr,o.sunRight);
+  const a=Math.atan2(cy-my,cx-mx);
+  if(o.half){let pts=[];for(let j=-90;j<=90;j+=10){const b=a+j*RAD;pts.push((mx+(mr+4)*Math.cos(b)).toFixed(1)+','+(my+(mr+4)*Math.sin(b)).toFixed(1))}s+=`<polyline points="${pts.join(' ')}" fill="none" stroke="#62e0ff" stroke-width="3.5" stroke-linecap="round"/>`}
+  if(o.mark)s+=`<circle cx="${(mx+mr*.55*Math.cos(a)).toFixed(1)}" cy="${(my+mr*.55*Math.sin(a)).toFixed(1)}" r="4" fill="#ff5c5c"/>`;
+  if(o.shadow&&Math.abs(norm(th)-180)<6)s+=`<circle cx="${mx}" cy="${my}" r="${mr}" fill="#8a2c0c" opacity=".7"/>`;
+ }
+ return s;
+}
+function moonSpace(mx,my,mr,sunRight){return `<circle cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" r="${mr}" fill="#39425f" stroke="#8792b3"/><path d="M${mx.toFixed(1)} ${(my-mr).toFixed(1)}A${mr} ${mr} 0 0 ${sunRight?1:0} ${mx.toFixed(1)} ${(my+mr).toFixed(1)}Z" fill="#ecebe4"/>`}
+
+/* ---------- storage ---------- */
+let store={};try{store=JSON.parse(localStorage.getItem('moon-c2c1')||'{}')}catch(e){}
+const save=()=>{try{localStorage.setItem('moon-c2c1',JSON.stringify(store))}catch(e){}};
+
+/* ---------- model state ---------- */
+const S={th:angAt(Date.now()),sunRight:false,south:false,half:false,shadow:false,mark:false,play:null};
+const fmtT=h=>{h=((h%24)+24)%24;let hh=Math.floor(h),mm=Math.round((h-hh)*60);if(mm===60){mm=0;hh=(hh+1)%24}const ap=hh<12?'AM':'PM';const h12=hh%12===0?12:hh%12;return h12+':'+String(mm).padStart(2,'0')+' '+ap};
+function render(){
+ const th=S.th,i=idxOf(th),day=th/360*P;
+ const o={sunRight:S.sunRight,shadow:S.shadow,half:S.half,mark:S.mark,moons:[th]};
+ $('#space1').innerHTML=spaceInner(o);
+ $('#space2').innerHTML=spaceInner({...o,nums:true});
+ const pic=moonSVG(th,{south:S.south,label:NAMES[i]});
+ $('#eview1').innerHTML=pic;$('#eview2').innerHTML=pic;
+ let side=sideOf(th);if(S.south&&(side==='Right'||side==='Left'))side=side==='Right'?'Left':'Right';
+ const wx=i===0?'':i===4?'':th<180?' · waxing (getting bigger)':' · waning (getting smaller)';
+ const txt=`<b>${NAMES[i]}</b>${wx}<br>${litPct(th)}% of the face we see is lit · lit side: ${side.toLowerCase()}<br>Day ${day.toFixed(1)} of 29.5`;
+ $$('.eout').forEach(e=>e.innerHTML=txt);
+ $$('.viewWho').forEach(e=>e.textContent=S.south?'What you see in the sky from Hobart, Australia (Southern Hemisphere)':'What you see in the sky from St. Louis (Northern Hemisphere)');
+ $$('.dsync').forEach(e=>{if(document.activeElement!==e)e.value=day.toFixed(1)});
+ $$('.dLbl').forEach(e=>e.textContent=`Day ${day.toFixed(1)}`);
+ $$('#ladder .lrow').forEach((r,k)=>r.classList.toggle('me',k===i));
+ drawSky();
+}
+function drawSky(){
+ const th=norm(S.th);let s='<defs><linearGradient id="dusk" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0b1530"/><stop offset=".65" stop-color="#1d2f63"/><stop offset="1" stop-color="#b8603a"/></linearGradient></defs>';
+ s+='<rect width="600" height="190" fill="url(#dusk)"/><rect y="190" width="600" height="40" fill="#1f3a26"/>';
+ s+='<path d="M50 190A250 160 0 0 1 550 190" fill="none" stroke="#fff" stroke-opacity=".45" stroke-dasharray="3 6"/>';
+ s+='<circle cx="550" cy="190" r="20" fill="#f4a300"/><rect x="520" y="190" width="60" height="22" fill="#1f3a26"/>';
+ for(const[x,l]of[[50,'E'],[300,'S'],[550,'W']])s+=`<text x="${x}" y="218" fill="#fff" font-size="16" font-weight="700" font-family="Lexend,sans-serif" text-anchor="middle">${l}</text>`;
+ s+='<text x="510" y="182" fill="#ffd9a0" font-size="12" font-family="Lexend,sans-serif" text-anchor="end">Sun setting</text>';
+ let where;
+ if(th<=180){const e=th*RAD,x=300+250*Math.cos(e),y=190-160*Math.sin(e);
+  if(th>=12)s+=`<g transform="translate(${(x-17).toFixed(1)} ${(y-17).toFixed(1)})"><svg width="34" height="34" viewBox="-50 -50 100 100">${moonSVG(th).replace(/^<svg[^>]*>|<\/svg>$/g,'')}</svg></g>`;
+  where=th<12?'right next to the Sun, too close to see':th<60?'low in the west':th<120?'high in the south':th<165?'low in the east':'just rising in the east';
+ }else{where='not up yet. It rises in the east later tonight';s+='<text x="80" y="170" fill="#b9c4de" font-size="13" font-family="Lexend,sans-serif">Moon is below the horizon</text>'}
+ $('#sky').innerHTML=s;
+ const rise=6+th/360*24;
+ $('#skyOut').innerHTML=`At sunset the Moon is <b>${where}</b>.<br>Moonrise ≈ <b>${fmtT(rise)}</b> · Moonset ≈ ${fmtT(rise+12)} (model times, 6 AM sunrise)`;
+}
+/* ladder */
+$('#ladder').innerHTML=NAMES.map((n,k)=>`<div class="lrow">${moonSVG(k*45,{size:28,label:n})}<span>${n}</span><span class="bar"><i style="width:${litPct(k*45)}%"></i></span><span>${litPct(k*45)}%</span></div>`).join('');
+/* key */
+$('#key8').innerHTML=NAMES.map((n,k)=>`<div>${moonSVG(k*45,{size:56,label:n})}${n}</div>`).join('');
+
+/* controls */
+const setTh=t=>{S.th=norm(t);render()};
+$$('.dsync').forEach(e=>e.oninput=()=>setTh(e.value/P*360));
+function stopPlay(){if(S.play){cancelAnimationFrame(S.play);S.play=null}$$('.playM').forEach(b=>b.textContent='Play a month')}
+$$('.playM').forEach(b=>b.onclick=()=>{if(S.play){stopPlay();return}$$('.playM').forEach(x=>x.textContent='Pause');let last=performance.now();const step=t=>{S.th=norm(S.th+(t-last)*0.036);last=t;render();S.play=requestAnimationFrame(step)};S.play=requestAnimationFrame(step)});
+$$('.tonight').forEach(b=>b.onclick=()=>{stopPlay();setTh(angAt(Date.now()))});
+const tog=(btn,key,on,off)=>{btn.onclick=()=>{S[key]=!S[key];btn.setAttribute('aria-pressed',S[key]);btn.textContent=S[key]?on:off;render()}};
+$$('.southBtn').forEach(b=>tog(b,'south','View from Northern Hemisphere','View from Southern Hemisphere'));
+tog($('#sunBtn'),'sunRight','Move the Sun to the left','Move the Sun to the right');
+tog($('#halfBtn'),'half','Hide the half we see','Show the half we see');
+tog($('#shadowBtn'),'shadow',"Hide Earth's shadow","Show Earth's shadow");
+tog($('#markBtn'),'mark','Hide the crater','Show the crater');
+for(let k=1;k<=8;k++){const b=document.createElement('button');b.textContent=k;b.setAttribute('aria-label','Position '+k);b.onclick=()=>{stopPlay();setTh(180+45*(k-1)-(S.sunRight?0:180))};$('#posbtns').appendChild(b)}
+/* drag the Moon */
+function svgPt(svg,ev){const p=svg.createSVGPoint();p.x=ev.clientX;p.y=ev.clientY;return p.matrixTransform(svg.getScreenCTM().inverse())}
+$$('.space').forEach(svg=>{let drag=false;
+ const mv=ev=>{const p=svgPt(svg,ev);const psi=Math.atan2(-(p.y-200),p.x-200)/RAD;setTh(psi-(S.sunRight?0:180))};
+ svg.addEventListener('pointerdown',ev=>{const p=svgPt(svg,ev),d=Math.hypot(p.x-200,p.y-200);if(d<80)return;stopPlay();drag=true;svg.setPointerCapture(ev.pointerId);mv(ev)});
+ svg.addEventListener('pointermove',ev=>{if(drag)mv(ev)});
+ svg.addEventListener('pointerup',()=>drag=false);svg.addEventListener('pointercancel',()=>drag=false);
+});
+
+/* ---------- Part 1: moon log ---------- */
+const LOG=[[11,9],[11,11],[11,13],[11,17],[11,20],[11,23],[11,25],[11,27],[11,30],[12,4],[12,5],[12,8]].map(([m,d])=>{const th=at8pm(2026,m-1,d);return{m,d,th,pct:litPct(th),lbl:(m===11?'Nov ':'Dec ')+d,off:Math.round((Date.UTC(2026,m-1,d)-Date.UTC(2026,10,9))/864e5)}});
+const opt=(arr,ph='Choose…')=>`<option value="">${ph}</option>`+arr.map(a=>`<option>${a}</option>`).join('');
+$('#logBody').innerHTML=LOG.map((r,k)=>`<tr><td style="white-space:nowrap"><b>${r.lbl}</b></td><td><span style="display:inline-block;background:#050a18;border-radius:50%;padding:3px;line-height:0">${moonSVG(r.th,{size:48})}</span></td><td>${r.pct}%</td><td><select data-save="p1n${k}" aria-label="${r.lbl} phase name">${opt(NAMES)}</select></td><td><select data-save="p1s${k}" aria-label="${r.lbl} lit side">${opt(SIDES)}</select></td><td class="res" id="lr${k}"></td></tr>`).join('');
+$('#logCheck').onclick=()=>{let n=0;LOG.forEach((r,k)=>{const a=store['p1n'+k]===NAMES[idxOf(r.th)],b=store['p1s'+k]===sideOf(r.th);const ok=a&&b;if(ok)n++;$('#lr'+k).innerHTML=ok?'<span class="ok">✓</span>':`<span class="no">Try again${!a&&store['p1n'+k]?' (name)':''}${a&&!b?' (side)':''}</span>`});store.logScore=n;save();$('#logMsg').innerHTML=n===12?'<span class="ok">12 of 12 correct. Nice work!</span>':`${n} of 12 correct. Fix the rows that say Try again.`};
+
+/* ---------- Part 2: graph ---------- */
+store.pts=store.pts||Array(12).fill(null);let hist=[];
+const G={L:58,R:18,T:40,B:70};
+function gdims(){const r=$('#gfig').getBoundingClientRect();return{w:r.width,h:r.height}}
+const gx=(off,w)=>G.L+off/29*(w-G.L-G.R),gy=(v,h)=>h-G.B-v/100*(h-G.T-G.B);
+let gChecked=false;
+function drawGraph(){
+ const{w,h}=gdims();if(!w)return;const svg=$('#gsvg');svg.setAttribute('viewBox',`0 0 ${w} ${h}`);
+ const ink=getComputedStyle(document.body).color,mut='#8a96b3';let s='';
+ for(let v=0;v<=100;v+=10){const y=gy(v,h);s+=`<line x1="${G.L}" x2="${w-G.R}" y1="${y}" y2="${y}" stroke="${mut}" stroke-opacity="${v%50?0.25:0.5}"/><text x="${G.L-8}" y="${y+4}" font-size="12" text-anchor="end" fill="${ink}">${v}</text>`}
+ LOG.forEach(r=>{const x=gx(r.off,w);s+=`<line x1="${x}" x2="${x}" y1="${G.T}" y2="${h-G.B}" stroke="${mut}" stroke-opacity=".35"/><text transform="translate(${x+4} ${h-G.B+12}) rotate(55)" font-size="11.5" fill="${ink}">${r.lbl}</text>`});
+ s+=`<line x1="${G.L}" x2="${G.L}" y1="${G.T}" y2="${h-G.B}" stroke="${ink}"/><line x1="${G.L}" x2="${w-G.R}" y1="${h-G.B}" y2="${h-G.B}" stroke="${ink}"/>`;
+ const esc=t=>(t||'').replace(/[<&>]/g,c=>({'<':'&lt;','&':'&amp;','>':'&gt;'}[c]));
+ s+=`<text x="${(G.L+w-G.R)/2}" y="24" font-size="16" font-weight="600" text-anchor="middle" fill="${ink}">${esc(store.gTitle)||'(graph title)'}</text>`;
+ s+=`<text x="${(G.L+w-G.R)/2}" y="${h-6}" font-size="13" text-anchor="middle" fill="${ink}">${esc(store.gX)||'(x-axis label)'}</text>`;
+ s+=`<text transform="translate(16 ${(G.T+h-G.B)/2}) rotate(-90)" font-size="13" text-anchor="middle" fill="${ink}">${esc(store.gY)||'(y-axis label)'}</text>`;
+ let d='';LOG.forEach((r,k)=>{const v=store.pts[k];if(v==null){return}const prev=k>0&&store.pts[k-1]!=null;d+=(prev?'L':'M')+gx(r.off,w).toFixed(1)+' '+gy(v,h).toFixed(1)});
+ if(d)s+=`<path d="${d}" fill="none" stroke="#c98a00" stroke-width="2.5"/>`;
+ LOG.forEach((r,k)=>{const v=store.pts[k];if(v==null)return;const x=gx(r.off,w),y=gy(v,h);let ring='';if(gChecked){const ok=Math.abs(v-r.pct)<=5;ring=`<circle cx="${x}" cy="${y}" r="11" fill="none" stroke="${ok?'#2b8a3e':'#c92a2a'}" stroke-width="3"/>`}s+=ring+`<circle cx="${x}" cy="${y}" r="6" fill="#f4a300" stroke="#1a1200" stroke-width="1.5"/>`});
+ svg.innerHTML=s;
+}
+{let act=-1;const fig=$('#gfig');
+ const pick=ev=>{const{w,h}=gdims(),r=fig.getBoundingClientRect(),x=ev.clientX-r.left,y=ev.clientY-r.top;let best=-1,bd=1e9;LOG.forEach((l,k)=>{const dd=Math.abs(gx(l.off,w)-x);if(dd<bd){bd=dd;best=k}});const v=Math.max(0,Math.min(100,Math.round((h-G.B-y)/(h-G.T-G.B)*100)));return{k:bd<24?best:-1,v}};
+ fig.addEventListener('pointerdown',ev=>{const{k,v}=pick(ev);if(k<0){$('#gMsg').textContent='Click right on a date line to plot a point.';return}hist.push(store.pts.slice());act=k;store.pts[k]=v;fig.setPointerCapture(ev.pointerId);gChecked=false;save();drawGraph();$('#gMsg').textContent=`${LOG[k].lbl}: ${v}%`});
+ fig.addEventListener('pointermove',ev=>{if(act<0)return;const{v}=pick(ev);store.pts[act]=v;save();drawGraph();$('#gMsg').textContent=`${LOG[act].lbl}: ${v}%`});
+ const up=()=>act=-1;fig.addEventListener('pointerup',up);fig.addEventListener('pointercancel',up);
+}
+$('#gUndo').onclick=()=>{if(hist.length){store.pts=hist.pop();save();drawGraph()}};
+$('#gClear').onclick=()=>{hist.push(store.pts.slice());store.pts=Array(12).fill(null);gChecked=false;save();drawGraph()};
+$('#gCheck').onclick=()=>{gChecked=true;drawGraph();const n=LOG.filter((r,k)=>store.pts[k]!=null&&Math.abs(store.pts[k]-r.pct)<=5).length;const miss=[];if(!(store.gTitle||'').trim())miss.push('a title');if(!(store.gX||'').trim())miss.push('an x-axis label');if(!(store.gY||'').trim())miss.push('a y-axis label');store.graphScore=n;save();$('#gMsg').innerHTML=(n===12?'<span class="ok">12 of 12 points correct.</span>':`${n} of 12 points correct. Move the points with red rings, or plot the missing dates.`)+(miss.length?` Still need ${miss.join(', ')}.`:'')};
+new ResizeObserver(drawGraph).observe($('#gfig'));
+
+/* ---------- Part 3 ---------- */
+const Q3=[['q3a','The Moon was most lit on about…',['Nov 9','Nov 17','Nov 23','Nov 30','Dec 8'],'Nov 23'],['q3b','From Nov 9 to Nov 23, the lit part was getting…',['Bigger','Smaller','No change'],'Bigger'],['q3c','A Moon whose lit part is getting bigger is called…',['Waxing','Waning'],'Waxing'],['q3d','From Nov 23 to Dec 8, the Moon was…',['Waxing','Waning'],'Waning']];
+$('#q3').innerHTML=Q3.map(([k,q,o])=>`<label>${q}<select data-save="${k}">${opt(o)}</select></label>`).join('');
+$('#q3check').onclick=()=>{const n=Q3.filter(([k,,,a])=>store[k]===a).length;$('#q3msg').innerHTML=n===4?'<span class="ok">4 of 4 correct.</span>':`${n} of 4 correct. Look at your graph again.`};
+// calendars
+const PL={};PHT.forEach(([ms,a])=>{const d=new Date(ms-6*36e5);PL[d.getUTCFullYear()+'-'+d.getUTCMonth()+'-'+d.getUTCDate()]=['New moon','1st quarter','Full moon','3rd quarter'][Math.round(norm(a)/90)%4]});
+function cal(y,m){const first=new Date(Date.UTC(y,m,1)).getUTCDay(),n=new Date(Date.UTC(y,m+1,0)).getUTCDate();let s=`<div class="cal"><h4>${['January','February','March','April','May','June','July','August','September','October','November','December'][m]} ${y}</h4><table><thead><tr>${['S','M','T','W','T','F','S'].map(d=>`<th>${d}</th>`).join('')}</tr></thead><tbody><tr>`;for(let i=0;i<first;i++)s+='<td></td>';for(let d=1;d<=n;d++){if((first+d-1)%7===0&&d>1)s+='</tr><tr>';const lab=PL[y+'-'+m+'-'+d]||'';s+=`<td>${d}${moonSVG(at8pm(y,m,d),{label:'Moon on '+d})}<small>${lab.replace(' moon','').replace(' quarter',' Q')}</small></td>`}s+='</tr></tbody></table></div>';return s}
+$('#cals').innerHTML=cal(2026,10)+cal(2026,11)+cal(2027,0);
+$('#q5check').onclick=()=>{const a=+store.q5a,b=+store.q5b,c=+store.q5c;const ok=[Math.abs(a-29)<=1,Math.abs(b-30)<=1,c>=19&&c<=22];$('#q5msg').innerHTML=ok.every(Boolean)?'<span class="ok">All correct. The cycle is about 29.5 days, and the real next full moon is February 20, 2027.</span>':`${ok.filter(Boolean).length} of 3 correct. ${!ok[0]||!ok[1]?'Count the days on the calendars again (count jumps, not squares). ':''}${!ok[2]?'Add about 29 or 30 days to January 22.':''}`};
+// north vs south
+const NS=at8pm(2026,10,20);
+$('#nsN').innerHTML=moonSVG(NS,{label:'St. Louis Moon'});
+const NSO=[['same','Same as St. Louis',moonSVG(NS)],['flip','Lit on the other side, upside down',moonSVG(NS,{south:true})],['cres','A thin crescent',moonSVG(40)],['new','Dark (new moon)',moonSVG(0)]];
+$('#nsPicks').innerHTML=NSO.map(([v,t,svg])=>`<label>${svg}<span><input type="radio" name="nsp" value="${v}" data-save="nsPred" ${store.nsPred===v?'checked':''}> ${t}</span></label>`).join('');
+$('#nsPicks').addEventListener('change',e=>{store.nsPred=e.target.value;save()});
+function showNS(){$('#nsS').innerHTML=moonSVG(NS,{south:true,label:'Hobart Moon'});$('#nsReveal').setAttribute('aria-pressed','true');$('#nsMsg').innerHTML=store.nsPred==='flip'?'<span class="ok">Your prediction matched!</span> Same phase, but it looks upside down, with the lit side on the left.':'Same phase, same night, but from Hobart it looks upside down, with the lit side on the left. Compare it with your prediction.'}
+$('#nsReveal').onclick=()=>{if(!store.nsPred){$('#nsMsg').textContent='Choose your prediction first.';return}store.nsRevealed=1;save();showNS()};
+if(store.nsRevealed)showNS();
+
+/* ---------- Part 4 notes ---------- */
+const SKY=['Low in the west','High in the south','Rising in the east','Not up yet'];
+['n_sk3','n_sk5','n_sk7'].forEach(k=>$(`[data-save="${k}"]`).innerHTML=opt(SKY));
+$('#posBody').innerHTML=[1,2,3,4,5,6,7,8].map(k=>`<tr><td><b>${k}</b></td><td><select data-save="p2n${k}" aria-label="Position ${k} phase">${opt(NAMES)}</select></td><td><input data-save="p2p${k}" inputmode="numeric" aria-label="Position ${k} percent lit"></td><td><select data-save="p2s${k}" aria-label="Position ${k} lit side">${opt(SIDES)}</select></td><td id="pr${k}"></td></tr>`).join('');
+$('#posCheck').onclick=()=>{let n=0;for(let k=1;k<=8;k++){const th=45*(k-1);const ok=store['p2n'+k]===NAMES[k-1]&&Math.abs(+store['p2p'+k]-litPct(th))<=3&&(store['p2p'+k]||'')!==''&&store['p2s'+k]===sideOf(th);if(ok)n++;$('#pr'+k).innerHTML=ok?'<span class="ok">✓</span>':'<span class="no">Try again</span>'}store.posScore=n;save();$('#posMsg').innerHTML=n===8?'<span class="ok">8 of 8 correct.</span>':`${n} of 8 correct. Make sure the Sun is on the left, click the position button, and read the Earth view.`};
+
+/* ---------- Part 5 ---------- */
+const TA=[{th:315,sunRight:true,name:'Moon 1'},{th:45,sunRight:false,name:'Moon 2'}];let tr=0;store.tA=store.tA||[null,null];
+function drawTA(){const t=TA[tr];$('#tAname').textContent=t.name;$('#tApic').innerHTML=moonSVG(t.th,{label:t.name});
+ let s=spaceInner({sunRight:t.sunRight,noSpin:false,moons:[]});
+ const ch=store.tA[tr];
+ for(let k=0;k<8;k++){const p=45*k*RAD,x=200+135*Math.cos(p),y=200-135*Math.sin(p);s+= ch===k?moonSpace(x,y,17,t.sunRight)+`<circle class="spot" data-k="${k}" cx="${x}" cy="${y}" r="22" fill="transparent"/>`:`<circle class="spot" data-k="${k}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="17" fill="rgba(255,201,77,.08)" stroke="#ffc94d" stroke-width="2" stroke-dasharray="4 4"/>`}
+ $('#tAsvg').innerHTML=s;$$('.tAround').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.r===tr))}
+$('#tAsvg').addEventListener('click',e=>{const k=e.target.dataset&&e.target.dataset.k;if(k==null)return;store.tA[tr]=+k;save();drawTA();$('#tAmsg').textContent=''});
+$$('.tAround').forEach(b=>b.onclick=()=>{tr=+b.dataset.r;drawTA();$('#tAmsg').textContent=''});
+$('#tAcheck').onclick=()=>{const t=TA[tr],ans=Math.round(norm((t.sunRight?0:180)+t.th)/45)%8,ch=store.tA[tr];if(ch==null){$('#tAmsg').textContent='Click a dashed circle first.';return}
+ const ok=ch===ans;store['tAok'+tr]=ok?1:0;save();$('#tAmsg').innerHTML=ok?`<span class="ok">Correct!</span> ${tr===0?'Now try Moon 2.':'Now explain how you knew.'}`:'<span class="no">Not there.</span> Find the half of the Moon that faces the Sun. Then ask: how much of that lit half faces Earth, and is the lit side on our right or left? Try the position buttons in Part 4 with the Sun on the same side.'};
+$('#pCheck').onclick=()=>{const v=store.p_student;store.pOk=v==='Student C'?1:0;save();$('#pMsg').innerHTML=!v?'Choose a student first.':v==='Student C'?'<span class="ok">Correct.</span> Make sure your explanation says what is wrong with A, B and D.':'<span class="no">Not quite.</span> Go back to Experiments 1 and 4. Is half the Moon always lit? Where does Earth\'s shadow point?'};
+$('#fCheck').onclick=()=>{const v=['fa','fb','fc','fd','fe'].map(i=>$('#'+i).checked);const ok=v[0]&&!v[1]&&v[2]&&!v[3]&&!v[4];store.fOk=ok?1:0;save();
+ let m=ok?'<span class="ok">Correct!</span> The Sun always lights half the Moon, and the Moon\'s position in its orbit decides how much of that lit half we see.':'<span class="no">Not yet.</span> ';
+ if(!ok){if(!v[0])m+='Think about what changed in the model when you moved the Moon. ';if(v[1])m+='Earth\'s shadow only touches the Moon at full moon, during an eclipse. ';if(!v[2])m+='What lights the Moon? ';if(v[3])m+='Earth\'s tilt causes seasons, not moon phases. ';if(v[4])m+='The Moon\'s spin keeps the same side facing us; it does not change the phase. '}
+ $('#fMsg').innerHTML=m};
+// Task D
+store.tD=store.tD||Array(8).fill(null);let selPic=null,dChecked=false;
+const ORDER=[5,2,7,0,3,6,1,4];
+function drawTD(){
+ $('#tDsvg').innerHTML=spaceInner({sunRight:true,R:110,moons:[0,45,90,135,180,225,270,315],noSpin:true});
+ $$('#modelfig .zone').forEach(z=>z.remove());
+ for(let k=0;k<8;k++){const p=45*k*RAD,x=(200+163*Math.cos(p))/4,y=(200-163*Math.sin(p))/4;const z=document.createElement('button');z.className='zone'+(store.tD[k]!=null?' filled':'')+(dChecked&&store.tD[k]!=null?(store.tD[k]===k?' right':' wrong'):'');z.style.left=(x-7.5)+'%';z.style.top=(y-7.5)+'%';z.setAttribute('aria-label','Spot for the Moon at this position');z.innerHTML=store.tD[k]!=null?moonSVG(store.tD[k]*45):'?';
+  z.onclick=()=>{if(store.tD[k]!=null){store.tD[k]=null}else if(selPic!=null){store.tD[k]=selPic;selPic=null}else{$('#mMsg').textContent='Click a Moon picture first.';return}dChecked=false;save();drawTD()};$('#modelfig').appendChild(z)}
+ $('#lbls').innerHTML=ORDER.map(i=>`<button data-i="${i}" class="${selPic===i?'sel':''}" aria-label="Moon picture ${ORDER.indexOf(i)+1}">${moonSVG(i*45)}</button>`).join('');
+ $$('#lbls button').forEach(b=>b.onclick=()=>{selPic=+b.dataset.i;drawTD()});
+}
+$('#mCheck').onclick=()=>{dChecked=true;const n=store.tD.filter((v,k)=>v===k).length;store.tDscore=n;save();drawTD();$('#mMsg').innerHTML=n===8?'<span class="ok">8 of 8 correct! Take a screenshot.</span>':`${n} of 8 correct. For each red circle: find the lit half of that Moon, then think about how much of it faces Earth and which side.`};
+$('#mClear').onclick=()=>{store.tD=Array(8).fill(null);dChecked=false;save();drawTD()};
+
+/* ---------- saves + copy ---------- */
+function bindSaves(){$$('[data-save]').forEach(el=>{if(el.type==='radio')return;const k=el.dataset.save;if(store[k]!=null)el.value=store[k];el.addEventListener('input',()=>{store[k]=el.value;save();if(k[0]==='g')drawGraph()});el.addEventListener('change',()=>{store[k]=el.value;save()})})}
+bindSaves();
+$('#copyBtn').onclick=async()=>{
+ const g=k=>(store[k]||'').toString().trim()||'(blank)';const L=[];
+ L.push('PHASES OF THE MOON: '+g('name')+' (period '+g('period')+')','');
+ L.push('PART 1 MOON LOG ('+(store.logScore??'not checked')+' of 12 on last check)');LOG.forEach((r,k)=>L.push(`${r.lbl}: ${r.pct}% lit, ${g('p1n'+k)}, lit side ${g('p1s'+k)}`));
+ L.push('1A: '+g('q1a'),'1B: '+g('q1b'),'');
+ L.push('PART 2 GRAPH ('+(store.graphScore??'not checked')+' of 12 on last check)','Title: '+g('gTitle'),'X-axis: '+g('gX'),'Y-axis: '+g('gY'),'Points: '+LOG.map((r,k)=>r.lbl+'='+(store.pts[k]??'-')).join(', '),'2A: '+g('q2a'),'2B: '+g('q2b'),'');
+ L.push('PART 3');Q3.forEach(([k,q])=>L.push('3. '+q+' '+g(k)));L.push('4: '+g('q4'),'5: Nov 24 to Dec 23 = '+g('q5a')+' days; Dec 23 to Jan 22 = '+g('q5b')+' days; next full moon Feb '+g('q5c'),'6: '+g('q6'),'Hobart prediction: '+((NSO.find(x=>x[0]===store.nsPred)||[])[1]||'(blank)'),'7: '+g('q7'),'8: '+g('q8'),'');
+ L.push('PART 4 MODEL NOTES','Lit by Sun: '+g('n_half'),'Moonlight comes from: '+g('n_light'),'Half we see: '+g('n_see'),'Position table ('+(store.posScore??'not checked')+' of 8 on last check):');for(let k=1;k<=8;k++)L.push(`  ${k}: ${g('p2n'+k)}, ${g('p2p'+k)}% lit, ${g('p2s'+k)}`);
+ L.push('Sun on right: full at '+g('n_fullpos')+', new at '+g('n_newpos'),'What decides the phase: '+g('n_sunwhy'),'Shadow reaches Moon at: '+g('n_shadow'),'Shadow and crescent: '+g('n_shadowwhy'),'Crater: '+g('n_face'),'Orbit direction: '+g('n_orbit'),'First quarter at sunset: '+g('n_sk3')+', moonrise '+g('n_mr3'),'Full at sunset: '+g('n_sk5')+', moonrise '+g('n_mr5'),'Third quarter at sunset: '+g('n_sk7')+', moonrise '+g('n_mr7'),'Moon moves toward: '+g('n_east'),'9: '+g('q9'),'');
+ L.push('PART 5 CHECK YOURSELF','Task A: Moon 1 '+(store.tAok0?'correct':'not correct yet')+', Moon 2 '+(store.tAok1?'correct':'not correct yet'),'Task A why: '+g('tA_why'),'Task B: '+g('p_student')+' — '+g('p_why'),'Task C: '+(store.fOk?'correct':'not correct yet'),'Task D: '+(store.tDscore??0)+' of 8 on last check (see screenshot)');
+ const box=$('#copyBox');box.value=L.join('\n');box.hidden=false;
+ try{await navigator.clipboard.writeText(box.value);$('#copyMsg').innerHTML='<span class="ok">Copied!</span> Now paste it into your assignment.'}catch(e){box.select();$('#copyMsg').textContent='Click in the box, select all and copy (see step 3).'}
+};
+
+drawTA();drawTD();render();drawGraph();
+}
+</script>
+</body></html>
